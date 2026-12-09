@@ -33,6 +33,13 @@ jobs:
           chmod 600 "$HOME/.android/debug.keystore"
           keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
       - run: gradle --no-daemon :app:assembleDebug
+      - name: Verify permanent APK certificate
+        run: |
+          set -euo pipefail
+          expected=40f84ea92a833e54dccd0893fcb80261e43a1d4486b0fd0fb4ae5aa5aaa3d1e5
+          actual=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          echo "APK certificate: $actual"
+          test "$actual" = "$expected"
       - uses: actions/upload-artifact@v4
         with:
           name: VirtualSIMLab-APK
